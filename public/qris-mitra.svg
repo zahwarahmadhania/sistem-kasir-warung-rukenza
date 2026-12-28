@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" width="360" height="440" role="img" aria-label="QRIS Mitra Warung Rukenza">
+  <rect width="360" height="440" rx="20" fill="#ffffff" stroke="#d1d5db" stroke-width="2"/>
+  <rect x="0" y="0" width="360" height="72" rx="20" fill="#0f766e"/>
+  <rect x="0" y="52" width="360" height="20" fill="#0f766e"/>
+  <text x="180" y="34" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#ffffff">QRIS MITRA</text>
+  <text x="180" y="56" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#ccfbf1">WARUNG RUKENZA</text>
+
+  <!-- Area QR Code Statis Mitra -->
+  <rect x="55" y="92" width="250" height="250" rx="12" fill="#f8fafc" stroke="#0f766e" stroke-width="2" stroke-dasharray="6 4"/>
+  <!-- Finder patterns -->
+  <rect x="75" y="112" width="54" height="54" rx="6" fill="#0f172a"/>
+  <rect x="83" y="120" width="38" height="38" rx="3" fill="#ffffff"/>
+  <rect x="91" y="128" width="22" height="22" rx="2" fill="#0f172a"/>
+
+  <rect x="231" y="112" width="54" height="54" rx="6" fill="#0f172a"/>
+  <rect x="239" y="120" width="38" height="38" rx="3" fill="#ffffff"/>
+  <rect x="247" y="128" width="22" height="22" rx="2" fill="#0f172a"/>
+
+  <rect x="75" y="268" width="54" height="54" rx="6" fill="#0f172a"/>
+  <rect x="83" y="276" width="38" height="38" rx="3" fill="#ffffff"/>
+  <rect x="91" y="284" width="22" height="22" rx="2" fill="#0f172a"/>
+
+  <!-- Decorative QR modules -->
+  <g fill="#0f172a">
+    <rect x="145" y="116" width="12" height="12"/>
+    <rect x="169" y="116" width="12" height="12"/>
+    <rect x="193" y="116" width="12" height="12"/>
+    <rect x="157" y="132" width="12" height="12"/>
+    <rect x="181" y="132" width="12" height="12"/>
+    <rect x="205" y="132" width="12" height="12"/>
+    <rect x="145" y="148" width="12" height="12"/>
+    <rect x="169" y="148" width="24" height="12"/>
+    <rect x="83" y="180" width="12" height="12"/>
+    <rect x="107" y="180" width="24" height="12"/>
+    <rect x="145" y="180" width="12" height="12"/>
+    <rect x="229" y="180" width="12" height="12"/>
+    <rect x="253" y="180" width="24" height="12"/>
+    <rect x="95" y="204" width="12" height="24"/>
+    <rect x="119" y="204" width="12" height="12"/>
+    <rect x="229" y="204" width="24" height="12"/>
+    <rect x="265" y="204" width="12" height="24"/>
+    <rect x="83" y="236" width="24" height="12"/>
+    <rect x="119" y="236" width="12" height="12"/>
+    <rect x="229" y="236" width="12" height="12"/>
+    <rect x="253" y="236" width="24" height="12"/>
+    <rect x="145" y="268" width="24" height="12"/>
+    <rect x="181" y="268" width="12" height="12"/>
+    <rect x="205" y="268" width="24" height="12"/>
+    <rect x="241" y="268" width="12" height="12"/>
+    <rect x="265" y="268" width="12" height="12"/>
+    <rect x="145" y="292" width="12" height="24"/>
+    <rect x="169" y="292" width="24" height="12"/>
+    <rect x="205" y="292" width="12" height="24"/>
+    <rect x="229" y="292" width="24" height="12"/>
+    <rect x="265" y="292" width="12" height="24"/>
+    <rect x="169" y="310" width="24" height="12"/>
+    <rect x="229" y="310" width="24" height="12"/>
+  </g>
+
+  <!-- Center badge -->
+  <rect x="142" y="196" width="76" height="40" rx="8" fill="#0f766e"/>
+  <text x="180" y="221" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" fill="#ffffff">QRIS</text>
+
+  <text x="180" y="370" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Scan dengan E-Wallet / Mobile Banking</text>
+  <text x="180" y="392" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#475569">DANA • GoPay • OVO • ShopeePay • BRI • BCA • Mandiri</text>
+  <text x="180" y="418" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#64748b">Ganti file public/qris-mitra.svg dengan QRIS asli mitra warung</text>
+</svg>

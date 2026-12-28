@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warung Rukenza - Masuk ke Sistem POS</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#058A5B',
+              dark: '#066B47',
+              darker: '#026644',
+              hover: '#015236',
+            },
+            surface: {
+              lavender: '#F1F0FE',
+              'lavender-hover': '#e6e4fc',
+            },
+            navy: {
+              900: '#111827',
+            },
+            amber: {
+              demo: '#92400E',
+            }
+          },
+          boxShadow: {
+            'card': '0 12px 45px -5px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.03)',
+            'btn': '0 4px 14px rgba(2, 102, 68, 0.25)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Halus dan anti-flicker */
+    body {
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    
+    /* Input autofill fix */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover, 
+    input:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0px 1000px white inset !important;
+      -webkit-text-fill-color: #111827 !important;
+    }
+
+    /* Animasi pulse dot */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.3); opacity: 0.4; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .animate-pulse-ring {
+      animation: pulse-ring 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-[#FCFDFD] font-sans text-navy-900 min-h-screen flex items-center justify-center p-4 md:p-8 relative overflow-x-hidden selection:bg-brand selection:text-white">
+
+  <!-- Aksen Radial Glow Lembut Latar Belakang -->
+  <div class="fixed top-[-10%] left-[-10%] w-[550px] h-[550px] rounded-full bg-emerald-400/15 blur-[90px] pointer-events-none -z-10" aria-hidden="true"></div>
+  <div class="fixed bottom-[-10%] right-[-10%] w-[550px] h-[550px] rounded-full bg-amber-300/10 blur-[100px] pointer-events-none -z-10" aria-hidden="true"></div>
+
+  <!-- Toast Notification Interaktif -->
+  <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 -translate-y-24 opacity-0 pointer-events-none transition-all duration-300 ease-out z-50 w-[90%] max-w-sm">
+    <div id="toastContent" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-navy-900 text-white shadow-xl text-sm font-medium border border-white/10">
+      <span id="toastIcon" class="shrink-0 text-emerald-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </span>
+      <span id="toastMessage">Pemberitahuan</span>
+    </div>
+  </div>
+
+  <!-- Modal Bantuan Lupa PIN/Sandi -->
+  <div id="forgotModal" class="fixed inset-0 bg-navy-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none transition-opacity duration-200">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl scale-95 transition-transform duration-200" id="modalBox">
+      <div class="w-12 h-12 bg-surface-lavender text-brand-dark rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-navy-900 mb-2">Reset PIN &amp; Kata Sandi</h3>
+      <p class="text-xs text-gray-600 leading-relaxed mb-6">
+        Untuk menjaga keamanan transaksi kasir, pengaturan ulang kata sandi atau PIN pegawai dikelola langsung oleh <strong>Administrator / Pemilik Warung</strong>.
+      </p>
+      <button type="button" onclick="tutupModal()" class="w-full py-2.5 bg-brand-darker hover:bg-brand-hover text-white text-sm font-semibold rounded-xl transition">
+        Saya Mengerti
+      </button>
+    </div>
+  </div>
+
+  <!-- Kartu Login Utama (Centered Floating Card) -->
+  <main class="w-full max-w-[440px] relative z-10">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-slate-100">
+
+      <!-- 1. Header (Branding) -->
+      <header class="text-center mb-6">
+        <!-- Icon Kotak Toko Hijau Tua -->
+        <div class="w-16 h-16 bg-brand hover:scale-105 transition-transform duration-200 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-brand/20">
+          <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Atap Toko (Awning Bergaris) -->
+            <path d="M3 9.5L4.5 3.5C4.65 2.65 5.35 2 6.2 2H17.8C18.65 2 19.35 2.65 19.5 3.5L21 9.5"/>
+            <!-- Rumbai Bergelombang -->
+            <path d="M3 9.5C3 11 4.5 12 6 12C7.5 12 9 11 9 9.5C9 11 10.5 12 12 12C13.5 12 15 11 15 9.5C15 11 16.5 12 18 12C19.5 12 21 11 21 9.5"/>
+            <!-- Bangunan & Pintu Toko -->
+            <path d="M4.5 12V20C4.5 20.55 4.95 21 5.5 21H18.5C19.05 21 19.5 20.55 19.5 20V12"/>
+            <path d="M9 21V15C9 14.45 9.45 14 10 14H14C14.55 14 15 14.45 15 15V21"/>
+          </svg>
+        </div>
+
+        <!-- Judul & Subjudul -->
+        <h1 class="text-2xl font-extrabold text-navy-900 tracking-tight mb-1">WARUNG RUKENZA</h1>
+        <p class="text-xs sm:text-[13px] text-gray-500 font-medium">Sistem Informasi Kasir &amp; Manajemen Warung</p>
+      </header>
+
+      <!-- 2. Tab Switcher Role (Segmented Control) -->
+      <nav class="bg-surface-lavender p-1 rounded-xl grid grid-cols-2 gap-1 mb-6" role="tablist">
+        <!-- Tab Kasir -->
+        <button type="button" 
+                id="tabKasir" 
+                role="tab"
+                aria-selected="true"
+                onclick="setRole('kasir')" 
+                class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all duration-200 bg-white text-brand-dark shadow-sm">
+          <!-- Ikon Mesin Kasir -->
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="14" width="20" height="7" rx="2"></rect>
+            <path d="M5 14V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8"></path>
+            <line x1="8" y1="8" x2="16" y2="8"></line>
+            <line x1="6" y1="17.5" x2="10" y2="17.5"></line>
+            <circle cx="16.5" cy="17.5" r="1" fill="currentColor"></circle>
+          </svg>
+          <span class="truncate">Masuk sebagai Kasir</span>
+        </button>
+
+        <!-- Tab Admin -->
+        <button type="button" 
+                id="tabAdmin" 
+                role="tab"
+                aria-selected="false"
+                onclick="setRole('admin')" 
+                class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-medium transition-all duration-200 text-gray-600 hover:text-navy-900">
+          <!-- Ikon Perisai / Admin -->
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M12 11V8"></path>
+            <circle cx="12" cy="15" r="1" fill="currentColor"></circle>
+          </svg>
+          <span class="truncate">Masuk sebagai Admin</span>
+        </button>
+      </nav>
+
+      <!-- 3. Form Input -->
+      <form id="formLogin" onsubmit="submitLogin(event)" novalidate class="space-y-4">
+        
+        <!-- Field Username / ID Pegawai -->
+        <div>
+          <label for="usernameInput" class="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+            USERNAME / ID PEGAWAI
+          </label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-gray-400 pointer-events-none">
+              <!-- Ikon Kartu ID / Badge -->
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="6" width="18" height="14" rx="2.5"></rect>
+                <circle cx="8.5" cy="12" r="2"></circle>
+                <path d="M14 10.5h4"></path>
+                <path d="M14 13.5h3"></path>
+                <path d="M9.5 4h5"></path>
+              </svg>
+            </span>
+            <input type="text" 
+                   id="usernameInput" 
+                   autocomplete="username"
+                   placeholder="admin / kasir1" 
+                   oninput="clearError('username')"
+                   class="w-full h-12 bg-white rounded-xl border border-gray-200 pl-11 pr-4 text-sm text-navy-900 placeholder-gray-400 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10 transition shadow-sm">
+          </div>
+          <p id="usernameError" class="text-xs text-red-600 mt-1.5 hidden flex items-center gap-1 font-medium">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>Username atau ID pegawai wajib diisi.</span>
+          </p>
+        </div>
+
+        <!-- Field Kata Sandi / PIN -->
+        <div>
+          <label for="passwordInput" class="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+            KATA SANDI / PIN
+          </label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-gray-400 pointer-events-none">
+              <!-- Ikon Gembok -->
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+            </span>
+            <input type="password" 
+                   id="passwordInput" 
+                   autocomplete="current-password"
+                   placeholder="••••••••" 
+                   oninput="clearError('password')"
+                   class="w-full h-12 bg-white rounded-xl border border-gray-200 pl-11 pr-11 text-sm text-navy-900 placeholder-gray-400 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10 transition shadow-sm">
+            <!-- Tombol Toggle Intip Kata Sandi -->
+            <button type="button" 
+                    id="toggleEyeBtn"
+                    onclick="togglePassword()" 
+                    title="Tampilkan / Sembunyikan Kata Sandi"
+                    class="absolute right-3.5 p-1 text-gray-400 hover:text-gray-600 rounded-lg transition">
+              <!-- Eye Open -->
+              <svg id="eyeOpen" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <!-- Eye Closed -->
+              <svg id="eyeClosed" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+          <p id="passwordError" class="text-xs text-red-600 mt-1.5 hidden flex items-center gap-1 font-medium">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>Kata sandi atau PIN wajib diisi.</span>
+          </p>
+        </div>
+
+        <!-- Baris Opsi: Ingat Saya & Lupa Sandi -->
+        <div class="flex items-center justify-between text-xs pt-1 pb-1">
+          <label class="flex items-center gap-2 text-gray-700 font-medium cursor-pointer select-none">
+            <input type="checkbox" id="rememberMe" class="w-4 h-4 rounded text-brand focus:ring-brand/20 accent-brand cursor-pointer">
+            <span>Ingat Saya</span>
+          </label>
+          <a href="#" onclick="bukaModal(event)" class="text-brand-dark hover:underline font-bold transition">
+            Lupa PIN/Sandi?
+          </a>
+        </div>
+
+        <!-- 4. Tombol Aksi Utama -->
+        <button type="submit" 
+                id="submitButton"
+                class="w-full h-12 bg-brand-darker hover:bg-brand-hover active:scale-[0.98] text-white font-semibold rounded-xl flex items-center justify-center gap-2 shadow-btn transition-all duration-150">
+          <span id="btnLabel">Masuk ke Sistem</span>
+          <!-- Ikon Panah Kanan -->
+          <svg id="btnArrowIcon" class="w-4 h-4 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+          <!-- Spinner Loading -->
+          <svg id="btnSpinner" class="w-5 h-5 animate-spin hidden text-white" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+        </button>
+
+      </form>
+
+      <!-- 5. Divider Horizontal -->
+      <div class="relative flex items-center my-5">
+        <div class="grow border-t border-gray-200"></div>
+        <span class="shrink-0 px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+          AKSES UJI COBA CEPAT
+        </span>
+        <div class="grow border-t border-gray-200"></div>
+      </div>
+
+      <!-- 6. Fitur Demo Cepat (Grid 2 Kolom) -->
+      <div class="grid grid-cols-2 gap-3 mb-5">
+        <!-- Kartu Demo Admin -->
+        <div onclick="isiDemo('admin')" 
+             title="Klik untuk akses demo Admin"
+             class="bg-surface-lavender hover:bg-surface-lavender-hover p-3 rounded-xl border border-transparent hover:border-brand/20 cursor-pointer transition text-left select-none group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-brand-dark tracking-tight">DEMO ADMIN</span>
+            <!-- Ikon Petir Hijau -->
+            <svg class="w-3.5 h-3.5 text-brand-dark group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <p class="text-[11px] text-gray-500 leading-tight">Isi otomatis hak akses penuh</p>
+        </div>
+
+        <!-- Kartu Demo Kasir -->
+        <div onclick="isiDemo('kasir')" 
+             title="Klik untuk akses demo Kasir"
+             class="bg-surface-lavender hover:bg-surface-lavender-hover p-3 rounded-xl border border-transparent hover:border-amber-demo/20 cursor-pointer transition text-left select-none group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-amber-demo tracking-tight">DEMO KASIR</span>
+            <!-- Ikon Petir Oranye -->
+            <svg class="w-3.5 h-3.5 text-amber-demo group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <p class="text-[11px] text-gray-500 leading-tight">Isi otomatis mode kasir toko</p>
+        </div>
+      </div>
+
+      <!-- 7. Bagian Footer Kartu (Status Bar) -->
+      <footer class="bg-surface-lavender px-3.5 py-2.5 rounded-xl flex items-center justify-between text-[11px]">
+        <div class="flex items-center gap-2 font-semibold text-navy-900">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span>Enkripsi Data Lokal Aktif</span>
+        </div>
+        <div class="text-gray-500 font-medium">
+          v2.4 POS Rukenza
+        </div>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- Script Logika Interaktif -->
+  <script>
+    let activeRole = 'kasir';
+    let isPasswordShown = false;
+    let toastTimer = null;
+
+    const tabKasir = document.getElementById('tabKasir');
+    const tabAdmin = document.getElementById('tabAdmin');
+    const usernameInput = document.getElementById('usernameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const usernameError = document.getElementById('usernameError');
+    const passwordError = document.getElementById('passwordError');
+    const eyeOpen = document.getElementById('eyeOpen');
+    const eyeClosed = document.getElementById('eyeClosed');
+    const submitButton = document.getElementById('submitButton');
+    const btnLabel = document.getElementById('btnLabel');
+    const btnArrowIcon = document.getElementById('btnArrowIcon');
+    const btnSpinner = document.getElementById('btnSpinner');
+    const forgotModal = document.getElementById('forgotModal');
+    const modalBox = document.getElementById('modalBox');
+
+    /**
+     * Beralih Peran (Kasir vs Admin)
+     */
+    function setRole(role) {
+      activeRole = role;
+
+      if (role === 'kasir') {
+        tabKasir.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all duration-200 bg-white text-brand-dark shadow-sm';
+        tabKasir.setAttribute('aria-selected', 'true');
+        tabAdmin.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-medium transition-all duration-200 text-gray-600 hover:text-navy-900';
+        tabAdmin.setAttribute('aria-selected', 'false');
+        usernameInput.placeholder = 'kasir1 / ID Kasir';
+      } else {
+        tabAdmin.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all duration-200 bg-white text-brand-dark shadow-sm';
+        tabAdmin.setAttribute('aria-selected', 'true');
+        tabKasir.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-medium transition-all duration-200 text-gray-600 hover:text-navy-900';
+        tabKasir.setAttribute('aria-selected', 'false');
+        usernameInput.placeholder = 'admin / ID Pemilik';
+      }
+
+      clearError('username');
+      clearError('password');
+    }
+
+    /**
+     * Toggle Intip Password
+     */
+    function togglePassword() {
+      isPasswordShown = !isPasswordShown;
+      if (isPasswordShown) {
+        passwordInput.type = 'text';
+        eyeOpen.classList.add('hidden');
+        eyeClosed.classList.remove('hidden');
+      } else {
+        passwordInput.type = 'password';
+        eyeOpen.classList.remove('hidden');
+        eyeClosed.classList.add('hidden');
+      }
+      passwordInput.focus();
+    }
+
+    /**
+     * Isi Otomatis Akun Demo
+     */
+    function isiDemo(type) {
+      if (type === 'admin') {
+        setRole('admin');
+        usernameInput.value = 'admin';
+        passwordInput.value = 'admin123';
+        munculkanToast('Akun Demo Admin berhasil dimuat!');
+      } else {
+        setRole('kasir');
+        usernameInput.value = 'kasir1';
+        passwordInput.value = 'kasir123';
+        munculkanToast('Akun Demo Kasir berhasil dimuat!');
+      }
+
+      clearError('username');
+      clearError('password');
+
+      // Efek kilas fokus input
+      [usernameInput, passwordInput].forEach(el => {
+        el.classList.add('ring-2', 'ring-brand/30');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-brand/30'), 400);
+      });
+    }
+
+    /**
+     * Bersihkan Pesan Validasi Error
+     */
+    function clearError(field) {
+      if (field === 'username') {
+        usernameInput.classList.remove('border-red-500');
+        usernameError.classList.add('hidden');
+      }
+      if (field === 'password') {
+        passwordInput.classList.remove('border-red-500');
+        passwordError.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Submit Form Login
+     */
+    function submitLogin(e) {
+      e.preventDefault();
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+      let hasError = false;
+
+      if (!username) {
+        usernameInput.classList.add('border-red-500');
+        usernameError.classList.remove('hidden');
+        hasError = true;
+      }
+      if (!password) {
+        passwordInput.classList.add('border-red-500');
+        passwordError.classList.remove('hidden');
+        hasError = true;
+      }
+
+      if (hasError) {
+        munculkanToast('Harap lengkapi semua data masuk.', 'error');
+        return;
+      }
+
+      // Animasi Loading Tombol
+      submitButton.disabled = true;
+      btnLabel.textContent = 'Memverifikasi...';
+      btnArrowIcon.classList.add('hidden');
+      btnSpinner.classList.remove('hidden');
+
+      setTimeout(() => {
+        submitButton.disabled = false;
+        btnLabel.textContent = 'Masuk ke Sistem';
+        btnArrowIcon.classList.remove('hidden');
+        btnSpinner.classList.add('hidden');
+
+        const roleText = activeRole === 'admin' ? 'Administrator' : 'Kasir Toko';
+        munculkanToast(`Selamat datang! Login berhasil sebagai ${roleText}.`, 'success');
+      }, 750);
+    }
+
+    /**
+     * Toast Notifikasi Interaktif
+     */
+    function munculkanToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastContent = document.getElementById('toastContent');
+      const toastMessage = document.getElementById('toastMessage');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastMessage.textContent = msg;
+
+      if (type === 'error') {
+        toastContent.className = 'flex items-center gap-3 px-4 py-3 rounded-xl bg-red-950 text-white shadow-xl text-sm font-medium border border-red-800/40';
+        toastIcon.className = 'shrink-0 text-red-400';
+      } else {
+        toastContent.className = 'flex items-center gap-3 px-4 py-3 rounded-xl bg-navy-900 text-white shadow-xl text-sm font-medium border border-white/10';
+        toastIcon.className = 'shrink-0 text-emerald-400';
+      }
+
+      toast.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-24');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-24');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3000);
+    }
+
+    /**
+     * Penanganan Modal
+     */
+    function bukaModal(e) {
+      if (e) e.preventDefault();
+      forgotModal.classList.remove('opacity-0', 'pointer-events-none');
+      forgotModal.classList.add('opacity-100');
+      modalBox.classList.remove('scale-95');
+      modalBox.classList.add('scale-100');
+    }
+
+    function tutupModal() {
+      forgotModal.classList.add('opacity-0', 'pointer-events-none');
+      forgotModal.classList.remove('opacity-100');
+      modalBox.classList.add('scale-95');
+      modalBox.classList.remove('scale-100');
+    }
+
+    forgotModal.addEventListener('click', (e) => {
+      if (e.target === forgotModal) tutupModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') tutupModal();
+    });
+  </script>
+</body>
+</html>
